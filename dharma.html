@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dharmas Flod - En Tidsresa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap');
+
+        :root {
+            --saffron: #ff9933;
+            --deep-red: #800000;
+            --ink: #2d2d2d;
+            --parchment: #f4ece1;
+            --gold: #d4af37;
+            --cyan: #00acc1;
+        }
+
+        body {
+            background-color: var(--parchment);
+            color: var(--ink);
+            font-family: 'Lora', serif;
+            overflow: hidden;
+            margin: 0;
+            transition: background-color 1.5s ease;
+        }
+
+        h1, h2, h3 { font-family: 'Cinzel', serif; }
+
+        .scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+            position: relative;
+            z-index: 10;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+
+        section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem 3rem 3rem 8rem;
+            scroll-snap-align: start;
+            position: relative;
+            text-align: center;
+        }
+
+        /* DHARMAS FLOD */
+        .river-container {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 140px;
+            height: 100vh;
+            z-index: 5;
+            overflow: hidden;
+            pointer-events: none;
+            background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+        }
+
+        .river-svg {
+            height: 200%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: flow 20s linear infinite;
+        }
+
+        @keyframes flow {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        /* VIBRATING RIPPLES */
+        .vibrating-ripple {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid var(--saffron);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            animation: 
+                expand-fade 6s cubic-bezier(0.2, 0, 0.3, 1) forwards,
+                shiver 0.1s infinite alternate;
+        }
+
+        @keyframes expand-fade {
+            0% { width: 0; height: 0; opacity: 0; border-width: 4px; }
+            10% { opacity: 0.4; }
+            100% { width: 250vmax; height: 250vmax; opacity: 0; border-width: 0.5px; }
+        }
+
+        @keyframes shiver {
+            0% { transform: translate(-50.5%, -50%) scale(1); }
+            100% { transform: translate(-49.5%, -50%) scale(1.005); }
+        }
+
+        .river-glow {
+            filter: drop-shadow(0 0 20px var(--saffron));
+            transition: filter 3s ease;
+        }
+
+        /* Sidebar & Navigation */
+        .timeline-track {
+            position: fixed;
+            left: 20px;
+            top: 20%;
+            bottom: 20%;
+            width: 2px;
+            background: rgba(128, 0, 0, 0.1);
+            z-index: 40;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -6px;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border: 2px solid var(--deep-red);
+            border-radius: 50%;
+            transition: all 0.5s;
+        }
+
+        .nav-indicator {
+            position: fixed;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 50;
+        }
+
+        .dot {
+            width: 10px; height: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .dot.active { background: var(--deep-red); transform: scale(1.5); }
+
+        .era-tag {
+            font-family: 'Cinzel', serif;
+            color: var(--deep-red);
+            letter-spacing: 0.2em;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Breathing Tool */
+        .breath-circle {
+            width: 160px; height: 160px;
+            border: 6px solid var(--saffron);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 20px auto; cursor: pointer;
+        }
+
+        .breathing-active .breath-circle { animation: breathe 8s infinite ease-in-out; }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); background: transparent; }
+            50% { transform: scale(1.4); background: rgba(255, 153, 51, 0.1); }
+        }
+
+        /* CONCEPT CARDS */
+        .concept-btn {
+            border-bottom: 1px dashed var(--saffron);
+            cursor: pointer;
+            color: var(--deep-red);
+            font-weight: 700;
+            transition: background 0.3s;
+        }
+        .concept-btn:hover {
+            background: rgba(255, 153, 51, 0.1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 90%;
+            border-radius: 2px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div class="river-container">
+        <svg id="riverSvg" class="river-svg" viewBox="0 0 100 1000" preserveAspectRatio="none">
+            <path id="riverPath" d="M50,0 Q70,50 30,100 T50,200 T30,300 T50,400 T30,500 T50,600 T30,700 T50,800 T30,900 T50,1000 V2000 H0 V0 Z" fill="rgba(212, 175, 55, 0.2)" />
+            <path d="M40,0 Q60,50 20,100 T40,200 T20,300 T40,400 T20,500 T40,600 T20,700 T40,800 T20,900 T40,1000" fill="none" stroke="rgba(212, 175, 55, 0.3)" stroke-width="1.5" />
+        </svg>
+    </div>
+
+    <div id="vibrationOverlay" style="position: fixed; inset: 0; pointer-events: none; z-index: 100;"></div>
+
+    <div id="infoModal" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 id="modalTitle" class="text-2xl font-bold mb-4 text-orange-900 border-b border-orange-100 pb-2"></h3>
+            <div id="modalText" class="leading-relaxed text-gray-700 space-y-4"></div>
+            <button onclick="closeModal()" class="mt-8 px-4 py-2 bg-stone-100 text-xs uppercase tracking-widest font-bold text-gray-600 hover:text-black hover:bg-stone-200 transition-colors">Stäng fönster</button>
+        </div>
+    </div>
+
+    <div class="timeline-track">
+        <div id="timelineMarker" class="timeline-marker"></div>
+    </div>
+
+    <div class="nav-indicator" id="navDots">
+        <div class="dot active" data-index="0"></div>
+        <div class="dot" data-index="1"></div>
+        <div class="dot" data-index="2"></div>
+        <div class="dot" data-index="3"></div>
+        <div class="dot" data-index="4"></div>
+        <div class="dot" data-index="5"></div>
+        <div class="dot" data-index="6"></div>
+    </div>
+
+    <div class="scroll-container" id="scrollContainer">
+        
+        <section id="sec0">
+            <span class="era-tag">Inledning</span>
+            <h1 class="text-6xl md:text-8xl font-bold mb-6 text-orange-900">Dharmas Flod</h1>
+            <p class="text-2xl max-w-2xl italic text-gray-700 font-light mb-8">En upptäcktsresa genom den indiska tankevärlden.</p>
+            <p class="max-w-xl text-stone-500 leading-relaxed">Indiens religiösa historia är som en mäktig flod – den förändras ständigt men bär alltid med sig samma vatten. Från de tidiga eldsoffren till meditationens stillhet utforskar vi de rötter som format miljarder människors världsbild.</p>
+        </section>
+
+        <section id="sec1">
+            <span class="era-tag">1500 – 500 f.v.t.</span>
+            <h2 class="text-4xl font-bold mb-8">Vedatiden: Den Kosmiska Ordingen</h2>
+            <div class="grid md:grid-cols-2 gap-12 max-w-6xl items-center">
+                <div class="text-left space-y-6">
+                    <p class="text-lg font-light">Under vedatiden trodde man att universum balanserades genom offerritualer och heliga ljud. <span class="concept-btn" onclick="openModal('Veda-skrifterna', '<p>Veda betyder &quot;vetande&quot; eller &quot;kunskap&quot; på sanskrit och utgör hinduismens äldsta och mest heliga urkunder. De består av fyra huvudsamlingar: Rigveda (hymner), Samaveda (melodier), Yajurveda (ritualer) och Atharvaveda (besvärjelser).</p><p>Dessa texter ansågs vara &quot;shruti&quot; – det som hörts direkt från det gudomliga av forntida siare (rishis). De memorerades med extrem precision och fördes vidare muntligt i årtusenden innan de skrevs ner. De beskriver en värld befolkad av mäktiga naturkrafter som Indra (åskans gud) och Agni (eldens gud).</p>')">Veda-skrifterna</span> fungerade som en manual för kosmos.</p>
+                    <p class="text-stone-600">Allt styrdes av <span class="concept-btn" onclick="openModal('Rita: Den kosmiska lagen', '<p>Rita är ett av de mest centrala begreppen i den tidiga indiska filosofin. Det representerar den sanning och ordning som gör att solen går upp varje morgon, att årstiderna skiftar och att floder rinner mot havet.</p><p>Rita var inte bara en naturlag utan också en moralisk lag. Genom att utföra korrekta ritualer (Yajna) bidrog människorna till att upprätthålla Rita. Om ordningen rubbades fruktade man att kaos (Anrita) skulle ta över och förstöra världen. Detta lade grunden för den senare idén om Dharma.</p>')">Rita</span>, den lagbundna ordning som hindrade kaos från att ta över.</p>
+                </div>
+                <div class="flex flex-col items-center gap-4">
+                    <button onclick="playOm()" class="px-16 py-8 bg-orange-600 text-white rounded-full font-bold hover:bg-orange-700 transition-all shadow-2xl scale-110 active:scale-95">
+                        Aktivera OM ॐ
+                    </button>
+                    <span class="concept-btn text-sm" onclick="openModal('OM: Det kosmiska ljudet', '<p>OM (eller Aum) betraktas som det mest heliga ljudet och symbolen inom de indiska religionerna. Det sägs vara det ursprungliga ljudet från vilket hela universum skapades – en vibration som fortfarande genomströmmar allt existens.</p><p>Stavningen A-U-M representerar ofta olika trefaldigheter:</p><ul><li><strong>A:</strong> Skapandet (Brahma) och det vakna tillståndet.</li><li><strong>U:</strong> Upprätthållandet (Vishnu) och drömtillståndet.</li><li><strong>M:</strong> Upplösningen (Shiva) och djupsömnen.</li></ul><p>Tystnaden efter ljudet representerar det fjärde tillståndet – ren medvetenhet eller Atman. Genom att meditera på OM försöker man stämma in sin egen inre vibration med universums kosmiska harmoni.</p>')">Vad betyder ljudet?</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec2">
+            <span class="era-tag">800 – 400 f.v.t.</span>
+            <h2 class="text-4xl font-bold mb-6">Upanishaderna: Inre Uppvaknande</h2>
+            <div class="grid md:grid-cols-2 gap-12 max-w-6xl items-center">
+                <div id="pranaTool" class="breath-circle" onclick="this.parentElement.classList.toggle('breathing-active')">
+                    <span class="text-sm text-orange-900 font-bold uppercase pointer-events-none">Andas</span>
+                </div>
+                <div class="text-left space-y-4">
+                    <p class="text-lg italic">"Det som är den finaste essensen, det är hela världens själv."</p>
+                    <p class="text-gray-600">Under denna tid vände sig tänkare inåt. Man insåg att jaget, <span class="concept-btn" onclick="openModal('Atman: Det sanna jaget', '<p>Atman är den individuella själen eller gnistan av det gudomliga inom varje levande varelse. Upanishaderna lär att vårt yttre jag (vår kropp, våra tankar, våra känslor) bara är en tillfällig mask.</p><p>Det sanna jaget, Atman, är oföränderligt, odödligt och bortom lidande. Resan mot befrielse börjar när en människa slutar identifiera sig med sitt ego och istället inser sin djupaste natur. &quot;Tat tvam asi&quot; (Det är du) är det berömda uttrycket för att du är Atman.</p>')">Atman</span>, i själva verket är ett med världssjälen <span class="concept-btn" onclick="openModal('Brahman: Världssjälen', '<p>Brahman är den yttersta, oförklarliga verkligheten som ligger bakom allt som existerar. Det är inte en gud i mänsklig form, utan snarare den kosmiska princip eller energi som genomströmmar universum.</p><p>Upanishadernas stora revolution var insikten att Atman och Brahman är identiska. Precis som en droppe vatten är gjord av samma substans som havet, är människans själ av samma substans som världsalltet. Att inse detta fullt ut innebär att nå Moksha – befrielse från återfödelse.</p>')">Brahman</span>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec3">
+            <span class="era-tag">200 f.v.t. – 200 e.v.t.</span>
+            <h2 class="text-4xl font-bold mb-8">Bhagavad Gita: Plikt & Kärlek</h2>
+            <div class="max-w-3xl text-left space-y-6">
+                <p class="text-xl font-light">På slagfältet vid Kurukshetra ställs prins Arjuna inför ett omöjligt val. Genom guden <span class="concept-btn" onclick="openModal('Krishna: Vagnföraren och Gudomen', '<p>Krishna är en av de mest älskade gestalterna i indisk mytologi. I Bhagavad Gita agerar han som prins Arjunas vagnförare, men under samtalets gång uppenbarar han sin sanna natur som den Högste Herren.</p><p>Han lär ut att det finns olika vägar till frälsning beroende på ens personlighet: handlingens väg (Karma Yoga), kunskapens väg (Jnana Yoga) och hängivenhetens väg (Bhakti Yoga). Hans budskap är djupt humanistiskt: man kan nå det högsta oavsett vem man är, så länge man utför sin plikt med rätt sinneslag.</p>')">Krishna</span> får han lära sig hur man handlar i världen utan att fastna i den.</p>
+                <div class="p-6 border-l-4 border-orange-600 bg-white shadow-sm italic text-stone-700 cursor-pointer hover:bg-orange-50 transition-colors" onclick="openModal('Utdrag ur Gitan (2:47)', '<p>&quot;Du har rätt till din handling, men aldrig till dess frukter. Låt inte resultatet av dina gärningar vara ditt motif, men ge dig inte heller hän åt overksamhet.&quot;</p><p>Detta citat sammanfattar kärnan i <strong>Karma Yoga</strong>. Det betyder att vi ska göra vårt bästa och utföra vårt arbete i världen, men utan att vara känslomässigt bundna vid om vi lyckas eller misslyckas. Genom att släppa begäret efter belöning blir handlingen en form av meditation som inte skapar ny bindande karma.</p>')">
+                    "Du har rätt till din handling, men aldrig till dess frukter..."
+                    <span class="block mt-2 text-xs text-orange-800 font-bold uppercase">— Läs förklaringen</span>
+                </div>
+                <p class="text-gray-600">Här förenas idén om <span class="concept-btn" onclick="openModal('Bhakti: Hängivenhetens väg', '<p>Bhakti innebär en innerlig, personlig kärlek till gudomen. Till skillnad från Vedatidens komplicerade ritualer eller Upanishadernas intellektuella filosofi, är Bhakti en väg som bygger på känslor och tillit.</p><p>Krishna lovar i Gitan att den som vänder sig till honom med ett uppriktigt hjärta kommer att bli räddad. Denna rörelse gjorde religionen tillgänglig för alla folkklasser och lade grunden för den moderna hinduismens tempelkultur och böneliv.</p>')">Bhakti</span> (hängivenhet) med meditation och karma.</p>
+            </div>
+        </section>
+
+        <section id="sec4">
+            <span class="era-tag">Livets Hjul</span>
+            <h2 class="text-4xl font-bold mb-8">Etik & Återfödelse</h2>
+            <p class="max-w-2xl mb-12 text-gray-600">När Atman inte når insikt fortsätter den sin vandring i <span class="concept-btn" onclick="openModal('Samsara: Återfödelsens hjul', '<p>Samsara är det ändlösa kretsloppet av födelse, liv, död och återfödelse. Det liknas ofta vid ett hjul som snurrar utan slut. För de indiska tänkarna var detta inte en tröst utan ett problem – en form av fångenskap i tid och rum.</p><p>Målet i nästan alla indiska traditioner är Moksha eller Nirvana: att bryta sig loss från hjulet. Vandringen genom Samsara drivs av okunskap (Avidya) och begär, och det är bara genom insikt och rätt handlande som man kan stanna hjulet.</p>')">Samsara</span>. Hur man återföds beror på ens handlingar.</p>
+            <div class="max-w-4xl grid md:grid-cols-2 gap-8 w-full">
+                <div class="bg-white p-8 border-b-4 border-orange-600 shadow-xl text-left cursor-pointer group hover:bg-orange-50 transition-all" onclick="openModal('Karma: Handling och konsekvens', '<p>Karma betyder bokstavligen &quot;handling&quot;. Det är en moralisk naturlag som säger att varje handling (fysisk, verbal eller mental) lämnar ett avtryck. Dessa avtryck formar våra framtida upplevelser och förutsättningar i nästa liv.</p><p>Det är viktigt att förstå att Karma inte är ett straff utdelat av en dömande gud, utan en automatisk process av orsak och verkan. Goda handlingar (Punya) leder till lycka och gynnsamma återfödelser, medan skadliga handlingar (Papa) leder till lidande. Målet är dock ofta att nå ett tillstånd bortom både god och dålig karma.</p>')">
+                    <h3 class="text-xl font-bold mb-2 text-orange-800 group-hover:translate-x-2 transition-transform">Karma</h3>
+                    <p class="text-gray-500 text-sm italic">Lagen om orsak och verkan – läs mer.</p>
+                </div>
+                <div class="bg-white p-8 border-b-4 border-orange-600 shadow-xl text-left cursor-pointer group hover:bg-orange-50 transition-all" onclick="openModal('Dharma: Den rätta vägen', '<p>Dharma är ett komplext begrepp som kan betyda lag, plikt, ordning, sanning eller religion. Det är det som håller samman samhället och universum. På ett personligt plan handlar det om att leva i harmoni med sin natur och sin roll i livet.</p><p>Inom hinduismen talar man om &quot;Varnashrama Dharma&quot; – plikter baserade på ens stadium i livet och ens samhällsställning. Att följa sin Dharma ses som den högsta dygden och det säkraste sättet att skapa god karma. Inom buddhismen refererar Dharma (eller Dhamma) specifikt till Buddhas lära och sanningen om tillvaron.</p>')">
+                    <h3 class="text-xl font-bold mb-2 text-orange-800 group-hover:translate-x-2 transition-transform">Dharma</h3>
+                    <p class="text-gray-500 text-sm italic">Den personliga och universella plikten – läs mer.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec5">
+            <span class="era-tag">500 f.v.t.</span>
+            <h2 class="text-4xl font-bold mb-8">Buddhismen: Släcka begäret</h2>
+            <div class="max-w-3xl text-left space-y-6">
+                <p class="text-xl font-light">Siddharta Gautama, Buddha, fann en ny väg genom att ifrågasätta Atman. Han menade att jaget bara är en illusion som skapar lidande.</p>
+                <p class="text-gray-600">Målet är <span class="concept-btn" onclick="openModal('Nirvana: Frihet från lidande', '<p>Nirvana betyder ordagrant &quot;att blåsa ut&quot; – som när man blåser ut lågan på ett ljus. Det som blåses ut är &quot;eldarna&quot; av begär, hat och förblindelse.</p><p>När dessa drivkrafter försvinner, upphör också det lidande (Dukkha) som de skapar. Nirvana är inte en himmel efter döden, utan ett tillstånd av total frid och klarhet som kan uppnås medan man lever. Det är den definitiva friheten från återfödelsens hjul.</p>')">Nirvana</span>, där människan befrias från flödet genom den <span class="concept-btn" onclick="openModal('Den åttafaldiga vägen: Medelvägen', '<p>Den åttafaldiga vägen är Buddhas praktiska recept för att nå upplysning. Den delas ofta in i tre delar: visdom, etik och meditation.</p><ul><li><strong>Visdom:</strong> Rätt förståelse och rätt avsikt.</li><li><strong>Etik:</strong> Rätt tal, rätt handlande och rätt levnadssätt.</li><li><strong>Meditation:</strong> Rätt ansträngning, rätt närvaro och rätt koncentration.</li></ul><p>Genom att följa denna väg undviker man extremerna av både överflöd och självplågeri, och finner istället &quot;Medelvägen&quot;.</p>')">Åttafaldiga vägen</span>.</p>
+            </div>
+        </section>
+
+        <section id="sec6">
+            <span class="era-tag">Syntes</span>
+            <h2 class="text-4xl font-bold mb-6">Mötesplatser</h2>
+            <p class="max-w-2xl text-lg text-stone-500 mb-12">Även om vägarna ser olika ut, delar de tron på flödet, etiken och målet att se bortom vardagens slöja. Genom att förstå dessa rötter förstår vi också en av mänsklighetens mest uthålliga filosofiska traditioner.</p>
+            <button onclick="restartJourney()" class="px-10 py-4 bg-stone-800 text-white font-bold uppercase tracking-widest hover:bg-black transition-colors">Återvänd till källan</button>
+        </section>
+    </div>
+
+    <script>
+        const container = document.getElementById('scrollContainer');
+        const dots = document.querySelectorAll('.dot');
+        const timelineMarker = document.getElementById('timelineMarker');
+        const riverPath = document.getElementById('riverPath');
+        const riverSvg = document.getElementById('riverSvg');
+        const overlay = document.getElementById('vibrationOverlay');
+        const infoModal = document.getElementById('infoModal');
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playOm() {
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(136.1, audioCtx.currentTime);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(68.05, audioCtx.currentTime); 
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 2.5);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 8);
+            osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
+            osc1.start(); osc2.start();
+            osc1.stop(audioCtx.currentTime + 8);
+
+            for(let i=0; i < 6; i++) {
+                setTimeout(() => {
+                    const r = document.createElement('div');
+                    r.className = 'vibrating-ripple';
+                    r.style.animationDelay = `${i * 0.05}s, 0s`; 
+                    overlay.appendChild(r);
+                    setTimeout(() => r.remove(), 6500);
+                }, i * 1100);
+            }
+
+            riverSvg.classList.add('river-glow');
+            setTimeout(() => riverSvg.classList.remove('river-glow'), 8000);
+        }
+
+        function openModal(title, text) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalText').innerHTML = text;
+            infoModal.classList.add('active');
+        }
+
+        function closeModal() {
+            infoModal.classList.remove('active');
+        }
+
+        container.addEventListener('scroll', () => {
+            const idx = Math.round(container.scrollTop / window.innerHeight);
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+            
+            const percent = (container.scrollTop / (container.scrollHeight - window.innerHeight)) * 100;
+            timelineMarker.style.top = `${percent}%`;
+
+            const riverColors = [
+                'rgba(212, 175, 55, 0.2)', 'rgba(255, 153, 51, 0.3)', 
+                'rgba(128, 0, 0, 0.2)', 'rgba(255, 120, 0, 0.25)', 
+                'rgba(128, 0, 0, 0.2)', 'rgba(0, 172, 193, 0.2)', 
+                'rgba(45, 45, 45, 0.1)'
+            ];
+            riverPath.setAttribute('fill', riverColors[idx] || riverColors[0]);
+            document.body.style.backgroundColor = `hsl(${[40, 35, 30, 25, 20, 15, 0][idx]}, 30%, 93%)`;
+        });
+
+        dots.forEach(d => d.addEventListener('click', () => {
+            container.scrollTo({ top: d.dataset.index * window.innerHeight, behavior: 'smooth' });
+        }));
+
+        function restartJourney() { container.scrollTo({ top: 0, behavior: 'smooth' }); }
+    </script>
+</body>
+</html>
