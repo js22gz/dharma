@@ -230,7 +230,7 @@
 
     <div id="vibrationOverlay" style="position: fixed; inset: 0; pointer-events: none; z-index: 100;"></div>
 
-    <div id="infoModal" class="modal-overlay" onclick="closeModal()">
+    <div id="infoModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
             <h3 id="modalTitle" class="text-2xl font-bold mb-4 text-orange-900 border-b border-orange-100 pb-2"></h3>
             <div id="modalText" class="leading-relaxed text-gray-700 space-y-4"></div>
@@ -243,13 +243,13 @@
     </div>
 
     <div class="nav-indicator" id="navDots">
-        <div class="dot active" data-index="0"></div>
-        <div class="dot" data-index="1"></div>
-        <div class="dot" data-index="2"></div>
-        <div class="dot" data-index="3"></div>
-        <div class="dot" data-index="4"></div>
-        <div class="dot" data-index="5"></div>
-        <div class="dot" data-index="6"></div>
+        <div class="dot active" role="button" tabindex="0" aria-label="Inledning" data-index="0"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Vedatiden" data-index="1"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Upanishaderna" data-index="2"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Bhagavad Gita" data-index="3"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Etik och återfödelse" data-index="4"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Buddhismen" data-index="5"></div>
+        <div class="dot" role="button" tabindex="0" aria-label="Mötesplatser" data-index="6"></div>
     </div>
 
     <div class="scroll-container" id="scrollContainer">
@@ -263,7 +263,7 @@
 
         <section id="sec1">
             <span class="era-tag">1500 – 500 f.v.t.</span>
-            <h2 class="text-4xl font-bold mb-8">Vedatiden: Den Kosmiska Ordingen</h2>
+            <h2 class="text-4xl font-bold mb-8">Vedatiden: Den Kosmiska Ordningen</h2>
             <div class="grid md:grid-cols-2 gap-12 max-w-6xl items-center">
                 <div class="text-left space-y-6">
                     <p class="text-lg font-light">Under vedatiden trodde man att universum balanserades genom offerritualer och heliga ljud. <span class="concept-btn" onclick="openModal('Veda-skrifterna', '<p>Veda betyder &quot;vetande&quot; eller &quot;kunskap&quot; på sanskrit och utgör hinduismens äldsta och mest heliga urkunder. De består av fyra huvudsamlingar: Rigveda (hymner), Samaveda (melodier), Yajurveda (ritualer) och Atharvaveda (besvärjelser).</p><p>Dessa texter ansågs vara &quot;shruti&quot; – det som hörts direkt från det gudomliga av forntida siare (rishis). De memorerades med extrem precision och fördes vidare muntligt i årtusenden innan de skrevs ner. De beskriver en värld befolkad av mäktiga naturkrafter som Indra (åskans gud) och Agni (eldens gud).</p>')">Veda-skrifterna</span> fungerade som en manual för kosmos.</p>
@@ -350,6 +350,7 @@
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         
         function playOm() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
             const osc1 = audioCtx.createOscillator();
             const osc2 = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -363,6 +364,7 @@
             osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
             osc1.start(); osc2.start();
             osc1.stop(audioCtx.currentTime + 8);
+            osc2.stop(audioCtx.currentTime + 8);
 
             for(let i=0; i < 6; i++) {
                 setTimeout(() => {
@@ -389,7 +391,7 @@
         }
 
         container.addEventListener('scroll', () => {
-            const idx = Math.round(container.scrollTop / window.innerHeight);
+            const idx = Math.min(Math.round(container.scrollTop / window.innerHeight), 6);
             dots.forEach((d, i) => d.classList.toggle('active', i === idx));
             
             const percent = (container.scrollTop / (container.scrollHeight - window.innerHeight)) * 100;
@@ -408,6 +410,16 @@
         dots.forEach(d => d.addEventListener('click', () => {
             container.scrollTo({ top: d.dataset.index * window.innerHeight, behavior: 'smooth' });
         }));
+        dots.forEach(d => d.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                container.scrollTo({ top: d.dataset.index * window.innerHeight, behavior: 'smooth' });
+            }
+        }));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
 
         function restartJourney() { container.scrollTo({ top: 0, behavior: 'smooth' }); }
     </script>
