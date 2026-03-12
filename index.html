@@ -351,20 +351,36 @@
         
         function playOm() {
             if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t = audioCtx.currentTime;
             const osc1 = audioCtx.createOscillator();
             const osc2 = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const osc3 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            const gain2 = audioCtx.createGain();
+            const gain3 = audioCtx.createGain();
+            const masterGain = audioCtx.createGain();
+            const compressor = audioCtx.createDynamicsCompressor();
             osc1.type = 'sine';
-            osc1.frequency.setValueAtTime(136.1, audioCtx.currentTime);
+            osc1.frequency.setValueAtTime(136.1, t);
             osc2.type = 'sine';
-            osc2.frequency.setValueAtTime(68.05, audioCtx.currentTime); 
-            gain.gain.setValueAtTime(0, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 2.5);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 8);
-            osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
-            osc1.start(); osc2.start();
-            osc1.stop(audioCtx.currentTime + 8);
-            osc2.stop(audioCtx.currentTime + 8);
+            osc2.frequency.setValueAtTime(68.05, t);
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(272.2, t);
+            gain1.gain.setValueAtTime(1.0, t);
+            gain2.gain.setValueAtTime(0.3, t);
+            gain3.gain.setValueAtTime(0.15, t);
+            masterGain.gain.setValueAtTime(0.001, t);
+            masterGain.gain.exponentialRampToValueAtTime(0.12, t + 3);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, t + 8);
+            compressor.threshold.setValueAtTime(-24, t);
+            compressor.knee.setValueAtTime(30, t);
+            compressor.ratio.setValueAtTime(12, t);
+            osc1.connect(gain1); osc2.connect(gain2); osc3.connect(gain3);
+            gain1.connect(masterGain); gain2.connect(masterGain); gain3.connect(masterGain);
+            masterGain.connect(compressor);
+            compressor.connect(audioCtx.destination);
+            osc1.start(); osc2.start(); osc3.start();
+            osc1.stop(t + 8); osc2.stop(t + 8); osc3.stop(t + 8);
 
             for(let i=0; i < 6; i++) {
                 setTimeout(() => {
